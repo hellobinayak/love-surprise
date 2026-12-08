@@ -92,6 +92,25 @@ function playCelebrationChord() {
   });
 }
 
+function speakCartoonLove() {
+  if (!state.soundEnabled || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance("I love you so much!");
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find((v) =>
+      /en/i.test(v.lang) && /(samantha|zira|google|female|aria|jenny)/i.test(v.name)
+    ) || voices.find((v) => /en/i.test(v.lang));
+    if (preferred) utterance.voice = preferred;
+    utterance.pitch = 1.85;
+    utterance.rate = 1.05;
+    utterance.volume = 1;
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    // Ignore speech synthesis errors on unsupported browsers
+  }
+}
+
 function applyPersonalization() {
   document.querySelectorAll("[data-recipient]").forEach((el) => {
     el.textContent = LOVE_CONFIG.recipientName;
@@ -552,6 +571,7 @@ function setupFinalPuzzle() {
     solved = true;
     board.classList.add("is-solved");
     playCelebrationChord();
+    speakCartoonLove();
 
     spawnHeartBurst(window.innerWidth * 0.5, window.innerHeight * 0.45, 42);
     setTimeout(() => {
@@ -580,6 +600,7 @@ function setupFinalPuzzle() {
 
   hugBtn?.addEventListener("click", () => {
     playCelebrationChord();
+    speakCartoonLove();
     spawnHeartBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 48);
     if (coupleSvg) {
       coupleSvg.classList.remove("is-hugging");
