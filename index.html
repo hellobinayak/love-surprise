@@ -86,6 +86,32 @@
       </div>
     </section>
 
+    <!-- Digital Scratch-Off Card -->
+    <section class="card scratch-card-section">
+      <h2 class="block-title">Scratch With Your Finger ✨</h2>
+      <p class="block-subtitle">Rub the heart foil below to reveal a little surprise</p>
+      <div class="scratch-wrap" id="scratch-wrap">
+        <div class="scratch-secret">
+          <span class="scratch-emoji">🎟️💖</span>
+          <p class="handwritten scratch-text" id="scratch-secret-text">
+            Good for 1 giant hug, forehead kisses &amp; your favorite treat!
+          </p>
+        </div>
+        <canvas id="scratch-canvas" width="320" height="140" aria-label="Scratch off card"></canvas>
+      </div>
+      <button id="reset-scratch-btn" class="btn btn-ghost btn-sm" style="margin-top:0.85rem;">Reset Scratch Card ↻</button>
+    </section>
+
+    <!-- Playful Runaway "No" Question -->
+    <section class="card question-card" id="question-card">
+      <h2 class="block-title">Quick Question... 🥺</h2>
+      <p class="block-subtitle" id="question-sub">Do you know how much you mean to me?</p>
+      <div class="question-arena" id="question-arena">
+        <button id="yes-btn" class="btn btn-primary yes-btn">Yes, obviously! ♥</button>
+        <button id="no-btn" class="btn btn-secondary no-btn">No 😜</button>
+      </div>
+    </section>
+
     <!-- Final Heart Puzzle -->
     <section class="card puzzle-card">
       <h2 class="block-title">Complete the Heart Puzzle</h2>

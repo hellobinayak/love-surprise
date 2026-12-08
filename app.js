@@ -47,6 +47,7 @@ const LOVE_CONFIG = {
       message: "I want to keep making things for you and showing you how loved you are."
     }
   ],
+  scratchSecret: "Good for 1 giant hug, forehead kisses & your favorite treat!",
   finalMessage: "I love you so much.",
   finalLetter:
     "Thank you for being you, for making every ordinary day feel warmer, and for letting me love you. This little page is just a tiny piece of how much you mean to me."
@@ -120,8 +121,10 @@ function applyPersonalization() {
   });
   const finaleTitle = document.getElementById("finale-title");
   const finaleLetter = document.getElementById("finale-letter");
+  const scratchText = document.getElementById("scratch-secret-text");
   if (finaleTitle) finaleTitle.textContent = LOVE_CONFIG.finalMessage;
   if (finaleLetter) finaleLetter.textContent = LOVE_CONFIG.finalLetter;
+  if (scratchText) scratchText.textContent = LOVE_CONFIG.scratchSecret;
 }
 
 /* ==========================================================================
@@ -390,6 +393,153 @@ function setupCatchGame() {
 }
 
 /* ==========================================================================
+   DIGITAL SCRATCH-OFF CARD
+   ========================================================================== */
+function setupScratchCard() {
+  const scratchCanvas = document.getElementById("scratch-canvas");
+  const resetBtn = document.getElementById("reset-scratch-btn");
+  if (!scratchCanvas) return;
+
+  const sc = scratchCanvas.getContext("2d", { willReadFrequently: true });
+  let isDrawing = false;
+  let revealed = false;
+
+  function drawFoil() {
+    revealed = false;
+    scratchCanvas.classList.remove("is-revealed");
+    sc.globalCompositeOperation = "source-over";
+    const grad = sc.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
+    grad.addColorStop(0, "#f6b2c0");
+    grad.addColorStop(0.5, "#e87e95");
+    grad.addColorStop(1, "#f4a3b5");
+    sc.fillStyle = grad;
+    sc.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+
+    // Subtle polka-dot foil texture
+    sc.fillStyle = "rgba(255, 255, 255, 0.25)";
+    for (let x = 18; x < scratchCanvas.width; x += 28) {
+      for (let y = 18; y < scratchCanvas.height; y += 28) {
+        sc.beginPath();
+        sc.arc(x, y, 3, 0, Math.PI * 2);
+        sc.fill();
+      }
+    }
+
+    sc.fillStyle = "#ffffff";
+    sc.font = "700 20px 'Plus Jakarta Sans', sans-serif";
+    sc.textAlign = "center";
+    sc.textBaseline = "middle";
+    sc.fillText("✨ Scratch here ♥ ✨", scratchCanvas.width / 2, scratchCanvas.height / 2);
+  }
+
+  function getPos(e) {
+    const rect = scratchCanvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * scratchCanvas.width,
+      y: ((clientY - rect.top) / rect.height) * scratchCanvas.height
+    };
+  }
+
+  function scratchAt(e) {
+    if (!isDrawing || revealed) return;
+    const { x, y } = getPos(e);
+    sc.globalCompositeOperation = "destination-out";
+    sc.beginPath();
+    sc.arc(x, y, 22, 0, Math.PI * 2);
+    sc.fill();
+  }
+
+  function checkRevealProgress() {
+    if (revealed) return;
+    const pixels = sc.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+    let cleared = 0;
+    // Sample every 16th pixel for fast mobile performance
+    for (let i = 3; i < pixels.length; i += 64) {
+      if (pixels[i] === 0) cleared += 1;
+    }
+    const totalSampled = pixels.length / 64;
+    if (cleared / totalSampled > 0.48) {
+      revealed = true;
+      scratchCanvas.classList.add("is-revealed");
+      playCelebrationChord();
+      const rect = scratchCanvas.getBoundingClientRect();
+      spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+    }
+  }
+
+  scratchCanvas.addEventListener("pointerdown", (e) => {
+    isDrawing = true;
+    scratchCanvas.setPointerCapture(e.pointerId);
+    scratchAt(e);
+  });
+  scratchCanvas.addEventListener("pointermove", scratchAt);
+  scratchCanvas.addEventListener("pointerup", () => {
+    isDrawing = false;
+    checkRevealProgress();
+  });
+  scratchCanvas.addEventListener("pointercancel", () => {
+    isDrawing = false;
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    drawFoil();
+    playTone(523.25, 0.12);
+  });
+
+  drawFoil();
+}
+
+/* ==========================================================================
+   PLAYFUL RUNAWAY "NO" QUESTION
+   ========================================================================== */
+function setupRunawayQuestion() {
+  const arena = document.getElementById("question-arena");
+  const yesBtn = document.getElementById("yes-btn");
+  const noBtn = document.getElementById("no-btn");
+  const subEl = document.getElementById("question-sub");
+  if (!arena || !yesBtn || !noBtn || !subEl) return;
+
+  const noPrompts = [
+    "Are you sure? 🥺",
+    "Nice try! 😜",
+    "Wrong button! ♥",
+    "Haha nope!",
+    "Just tap Yes! 💖"
+  ];
+  let dodges = 0;
+
+  function dodge(e) {
+    e.preventDefault();
+    dodges += 1;
+    playTone(392, 0.08);
+
+    const maxX = Math.max(10, arena.clientWidth - noBtn.offsetWidth - 16);
+    const maxY = Math.max(10, arena.clientHeight - noBtn.offsetHeight - 16);
+    noBtn.style.position = "absolute";
+    noBtn.style.left = `${8 + Math.random() * maxX}px`;
+    noBtn.style.top = `${8 + Math.random() * maxY}px`;
+    noBtn.textContent = noPrompts[dodges % noPrompts.length];
+
+    const scale = Math.min(1.45, 1 + dodges * 0.08);
+    yesBtn.style.transform = `scale(${scale})`;
+  }
+
+  noBtn.addEventListener("pointerenter", dodge);
+  noBtn.addEventListener("click", dodge);
+
+  yesBtn.addEventListener("click", (e) => {
+    playCelebrationChord();
+    spawnHeartBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 28);
+    subEl.textContent = "Hehe I knew it! You mean the world to me too ♥";
+    noBtn.style.display = "none";
+    yesBtn.style.transform = "scale(1.06)";
+    yesBtn.textContent = "Forever My Favorite 💖";
+  });
+}
+
+/* ==========================================================================
    FINAL 3x3 HEART PUZZLE
    ========================================================================== */
 function drawHeartArtwork(targetCanvas) {
@@ -623,5 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupLoveJar();
   renderFlipNotes();
   setupCatchGame();
+  setupScratchCard();
+  setupRunawayQuestion();
   setupFinalPuzzle();
 });
