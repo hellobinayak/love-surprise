@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Floating Hearts Canvas -->
+  <canvas id="hearts-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle corner sound toggle (no navbar) -->
+  <button id="sound-toggle" class="sound-fab" aria-label="Toggle gentle sound effects" title="Sound: On">
+    🔊
+  </button>
+
+  <!-- Opening Envelope Screen -->
+  <div id="envelope-screen" class="envelope-screen" role="dialog" aria-label="Open your surprise letter">
+    <div class="envelope-wrapper">
+      <p class="envelope-pretitle">I made something just for you</p>
+      <button id="open-envelope-btn" class="envelope" aria-label="Tap to open letter">
+        <div class="envelope-back"></div>
+        <div class="envelope-letter">
+          <span class="letter-preview-text">For <span data-recipient>My Love</span> ♥</span>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+        <div class="wax-seal" aria-hidden="true">
+          <span>♥</span>
+        </div>
+      </button>
+      <p class="envelope-hint">Tap the heart to open</p>
+    </div>
+  </div>
+
+  <!-- Single Clean Keepsake Flow -->
+  <main class="keepsake-page">
+    <!-- Greeting & Love Note Drawer -->
+    <section class="card intro-card">
+      <div class="hearts-divider" aria-hidden="true">♥ ♥ ♥</div>
+      <h1>For <span data-recipient>My Love</span></h1>
+      <p class="intro-text">
+        I wanted to make something just for you — full of little things I care about,
+        a tiny game, and a puzzle at the end.
+      </p>
+
+      <div class="note-box" id="jar-note-display">
+        <p class="handwritten jar-quote" id="jar-quote">
+          “Every time you laugh, my whole day gets instantly better.”
+        </p>
+      </div>
+      <button id="draw-jar-btn" class="btn btn-primary">
+        💌 Show Me Another Little Note
+      </button>
+    </section>
+
+    <!-- Cute Little Things I Want To Say -->
+    <section class="section-block">
+      <h2 class="block-title">Little things I want to say</h2>
+      <p class="block-subtitle">Tap any heart card to open it</p>
+      <div id="notes-grid" class="notes-grid" aria-live="polite">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- Quick Little Heart Game -->
+    <section class="card game-card">
+      <div class="card-top">
+        <div>
+          <h2 class="block-title">Catch 8 Hearts</h2>
+          <p class="block-subtitle">A quick little game before your puzzle</p>
+        </div>
+        <span class="status-pill" id="catch-status">0 / 8 ♥</span>
+      </div>
+      <div id="catch-arena" class="catch-arena" aria-label="Catch the hearts play area">
+        <div class="arena-overlay" id="catch-overlay">
+          <button id="start-catch-btn" class="btn btn-primary">Play ♥</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Heart Puzzle -->
+    <section class="card puzzle-card">
+      <h2 class="block-title">Complete the Heart Puzzle</h2>
+      <p class="block-subtitle">Tap two tiles to swap them and reveal your message ♥</p>
+
+      <div class="puzzle-wrap">
+        <div id="puzzle-board" class="puzzle-board" role="grid" aria-label="3 by 3 heart puzzle">
+          <!-- 9 tiles populated by app.js -->
+        </div>
+        <div class="puzzle-side-preview">
+          <span class="preview-label">Goal</span>
+          <canvas id="puzzle-preview-canvas" width="140" height="140" aria-label="Completed heart preview"></canvas>
+          <button id="puzzle-shuffle-btn" class="btn btn-ghost btn-sm">Reshuffle ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="simple-footer">
+      Made with ♥ by <span data-sender>me</span>
+    </footer>
+  </main>
+
+  <!-- Grand Finale Reveal Modal -->
+  <div id="finale-modal" class="finale-modal" role="dialog" aria-modal="true" aria-labelledby="finale-title" hidden>
+    <div class="finale-backdrop"></div>
+    <div class="finale-card">
+      <button id="close-finale-btn" class="finale-close" aria-label="Close">×</button>
+      <div class="miniature-scene" aria-label="Cute miniature couple kissing with hearts">
+        <svg viewBox="0 0 240 165" class="couple-svg" role="img" aria-hidden="true">
+          <!-- Soft warm glow backdrop -->
+          <ellipse cx="120" cy="142" rx="76" ry="12" fill="rgba(201, 59, 86, 0.14)" />
+
+          <!-- Speech bubble -->
+          <g class="speech-bubble">
+            <rect x="78" y="8" width="84" height="30" rx="15" fill="#fff" stroke="#e85d75" stroke-width="2" />
+            <polygon points="114,38 122,38 112,47" fill="#fff" stroke="#e85d75" stroke-width="2" stroke-linejoin="round" />
+            <line x1="113" y1="38" x2="123" y2="38" stroke="#fff" stroke-width="3" />
+            <text x="120" y="27" text-anchor="middle" font-family="Caveat, cursive" font-size="17" font-weight="700" fill="#c93b56">I love you! ♥</text>
+          </g>
+
+          <!-- Floating mini hearts -->
+          <text x="115" y="66" class="float-h1" font-size="16">💖</text>
+          <text x="135" y="54" class="float-h2" font-size="13">💗</text>
+
+          <!-- Guy miniature (left, leaning in for a sweet kiss) -->
+          <g class="guy-mini">
+            <!-- Body -->
+            <rect x="64" y="102" width="38" height="38" rx="14" fill="#6b8fd4" />
+            <!-- Arm reaching to hug -->
+            <path d="M96 112 Q115 112 124 118" stroke="#6b8fd4" stroke-width="10" stroke-linecap="round" fill="none" />
+            <!-- Head -->
+            <circle cx="84" cy="80" r="22" fill="#ffd9c2" />
+            <!-- Hair -->
+            <path d="M62 76 C62 56, 106 56, 106 76 C100 66, 70 66, 62 76 Z" fill="#4a312c" />
+            <!-- Happy closed eye & blush -->
+            <path d="M88 78 Q92 75 96 78" stroke="#4a312c" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <ellipse cx="93" cy="85" rx="4" ry="2.2" fill="#f79aa8" opacity="0.7" />
+            <!-- Kissing lips -->
+            <path d="M103 86 Q107 84 105 88 Q107 91 103 90" stroke="#c93b56" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- Girl miniature (right, blushing & smiling) -->
+          <g class="girl-mini">
+            <!-- Hair back -->
+            <circle cx="152" cy="84" r="25" fill="#5c362e" />
+            <!-- Dress / Body -->
+            <path d="M132 104 Q152 98 172 104 L178 140 L126 140 Z" fill="#e85d75" />
+            <!-- Arm hugging back -->
+            <path d="M134 114 Q118 118 112 114" stroke="#ffd9c2" stroke-width="8" stroke-linecap="round" fill="none" />
+            <!-- Head -->
+            <circle cx="150" cy="82" r="21" fill="#ffe0cc" />
+            <!-- Hair bangs -->
+            <path d="M129 78 C132 58, 170 58, 171 78 C162 68, 140 68, 129 78 Z" fill="#5c362e" />
+            <!-- Happy closed eyes & rosy blush -->
+            <path d="M137 80 Q141 77 145 80" stroke="#4a312c" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <ellipse cx="137" cy="87" rx="4.5" ry="2.5" fill="#f28498" opacity="0.8" />
+            <!-- Sweet smile -->
+            <path d="M138 92 Q143 96 148 92" stroke="#c93b56" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          </g>
+        </svg>
+      </div>
+      <h2 id="finale-title" class="finale-message">I love you so much.</h2>
+      <p class="finale-letter" id="finale-letter">
+        Thank you for being you, for making every ordinary day feel warmer, and for letting me
+        love you. This little website is just a tiny piece of how much you mean to me.
+      </p>
+      <p class="finale-signature handwritten">— Forever yours, <span data-sender>Me</span> ♥</p>
+      <div class="finale-actions">
+        <button id="send-hug-btn" class="btn btn-primary">Send a Hug 🤗</button>
+        <button id="replay-puzzle-btn" class="btn btn-secondary">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
