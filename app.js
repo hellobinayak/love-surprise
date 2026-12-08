@@ -479,9 +479,17 @@ function setupFinalPuzzle() {
   let solved = false;
 
   function shuffleOrder() {
-    do {
-      order = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
-    } while (order.every((v, i) => v === i));
+    order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+    // Perform 5 random swaps so the puzzle is fun and solvable in ~4-5 taps on mobile
+    for (let s = 0; s < 5; s++) {
+      const a = Math.floor(Math.random() * 9);
+      let b = Math.floor(Math.random() * 9);
+      while (b === a) b = Math.floor(Math.random() * 9);
+      [order[a], order[b]] = [order[b], order[a]];
+    }
+    if (order.every((v, i) => v === i)) {
+      [order[0], order[8]] = [order[8], order[0]];
+    }
     selectedIndex = null;
     solved = false;
     board.classList.remove("is-solved");
